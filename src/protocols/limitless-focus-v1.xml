@@ -2,10 +2,10 @@
 <!--
   Copied verbatim (below this comment) from MalaysiaDreams' barrierkit:
   https://github.com/HBlanqueto/barrierkit, file
-  crates/infinity-protocol/protocols/infinity-focus-v1.xml, revision 3841a09.
+  crates/limitless-protocol/protocols/limitless-focus-v1.xml, revision 3841a09.
   It is MIT-licensed (notice in <copyright>); keep both copies in step.
 -->
-<protocol name="infinity_focus_v1">
+<protocol name="limitless_focus_v1">
   <copyright>
     Copyright © 2026 MalaysiaDreams contributors
 
@@ -29,7 +29,7 @@
     DEALINGS IN THE SOFTWARE.
   </copyright>
 
-  <interface name="infinity_focus_manager_v1" version="2">
+  <interface name="limitless_focus_manager_v1" version="2">
     <description summary="focus mode notices for applications">
       MalaysiaDreams focus mode (ADR 0051): a maximized window gets a space of
       its own and the xdg fullscreen state. In that space, the pointer at the
@@ -57,12 +57,12 @@
         Creates an object that reports focus-mode notices for the toplevel
         whose wl_surface is given.
       </description>
-      <arg name="id" type="new_id" interface="infinity_focus_surface_v1"/>
+      <arg name="id" type="new_id" interface="limitless_focus_surface_v1"/>
       <arg name="surface" type="object" interface="wl_surface"/>
     </request>
   </interface>
 
-  <interface name="infinity_focus_surface_v1" version="2">
+  <interface name="limitless_focus_surface_v1" version="2">
     <description summary="focus mode notices for one toplevel"/>
 
     <request name="destroy" type="destructor">

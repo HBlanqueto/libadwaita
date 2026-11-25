@@ -5,12 +5,12 @@
  */
 
 /*
- * Focus mode for compositors that offer `infinity_focus_manager_v1`.
+ * Focus mode for compositors that offer `limitless_focus_manager_v1`.
  *
  * In MalaysiaDreams, maximizing a window gives it a space of its own and the
  * xdg fullscreen state (focus mode). Moving the pointer to the top edge
  * brings the bar down and the compositor moves a client-decorated window
- * down by the bar's height; `infinity_focus_surface_v1.bar` tells the client
+ * down by the bar's height; `limitless_focus_surface_v1.bar` tells the client
  * when the bar comes down (1) and goes up (0).
  *
  * With that global, a fullscreen window behaves like a fullscreen macOS
@@ -55,10 +55,10 @@
 #include "adw-dialog.h"
 #include "adw-toolbar-view-private.h"
 
-#ifdef HAVE_INFINITY_FOCUS
+#ifdef HAVE_LIMITLESS_FOCUS
 #include <gdk/wayland/gdkwayland.h>
 
-#include "infinity-focus-v1-client-protocol.h"
+#include "limitless-focus-v1-client-protocol.h"
 #endif
 
 #define WINDOW_KEY "adw-focus-mode-window"
@@ -89,9 +89,9 @@ typedef struct {
   gboolean applying;
   guint idle_id;
 
-#ifdef HAVE_INFINITY_FOCUS
+#ifdef HAVE_LIMITLESS_FOCUS
   DisplayState *display;
-  struct infinity_focus_surface_v1 *notice;
+  struct limitless_focus_surface_v1 *notice;
 #endif
 } WindowState;
 
@@ -245,18 +245,18 @@ notify_reveal_top_bars_cb (AdwToolbarView *view,
   }
 }
 
-#ifdef HAVE_INFINITY_FOCUS
+#ifdef HAVE_LIMITLESS_FOCUS
 
 struct _DisplayState {
   struct wl_registry *registry;
-  struct infinity_focus_manager_v1 *manager;
+  struct limitless_focus_manager_v1 *manager;
   guint32 manager_name;
   GList *windows;
 };
 
 static void
 notice_bar_cb (void                             *data,
-               struct infinity_focus_surface_v1 *notice,
+               struct limitless_focus_surface_v1 *notice,
                uint32_t                          revealed)
 {
   WindowState *state = data;
@@ -270,7 +270,7 @@ notice_bar_cb (void                             *data,
 
 static void
 notice_bar_height_cb (void                             *data,
-                      struct infinity_focus_surface_v1 *notice,
+                      struct limitless_focus_surface_v1 *notice,
                       uint32_t                          height)
 {
   WindowState *state = data;
@@ -279,7 +279,7 @@ notice_bar_height_cb (void                             *data,
   state->overlay_offset = (int) MIN (height, G_MAXINT);
 }
 
-static const struct infinity_focus_surface_v1_listener notice_listener = {
+static const struct limitless_focus_surface_v1_listener notice_listener = {
   notice_bar_cb,
   notice_bar_height_cb,
 };
@@ -305,15 +305,15 @@ attach_notice (WindowState *state)
     return;
 
   state->notice =
-    infinity_focus_manager_v1_get_focus_surface (state->display->manager,
+    limitless_focus_manager_v1_get_focus_surface (state->display->manager,
                                                  wl_surface);
-  infinity_focus_surface_v1_add_listener (state->notice, &notice_listener,
+  limitless_focus_surface_v1_add_listener (state->notice, &notice_listener,
                                           state);
 
   /* Version 2: the window stays put and the bars go over the content */
-  if (infinity_focus_surface_v1_get_version (state->notice) >=
-      INFINITY_FOCUS_SURFACE_V1_SET_OVERLAY_SINCE_VERSION) {
-    infinity_focus_surface_v1_set_overlay (state->notice);
+  if (limitless_focus_surface_v1_get_version (state->notice) >=
+      LIMITLESS_FOCUS_SURFACE_V1_SET_OVERLAY_SINCE_VERSION) {
+    limitless_focus_surface_v1_set_overlay (state->notice);
     state->overlay_offset = 0;
   }
 
@@ -328,7 +328,7 @@ static void
 detach_notice (WindowState *state,
                gboolean     restore)
 {
-  g_clear_pointer (&state->notice, infinity_focus_surface_v1_destroy);
+  g_clear_pointer (&state->notice, limitless_focus_surface_v1_destroy);
 
   state->active = FALSE;
   state->bar_revealed = FALSE;
@@ -349,11 +349,11 @@ registry_global_cb (void               *data,
   GList *l;
 
   if (display->manager ||
-      strcmp (interface, infinity_focus_manager_v1_interface.name) != 0)
+      strcmp (interface, limitless_focus_manager_v1_interface.name) != 0)
     return;
 
   display->manager =
-    wl_registry_bind (registry, name, &infinity_focus_manager_v1_interface,
+    wl_registry_bind (registry, name, &limitless_focus_manager_v1_interface,
                       MIN (version, 2));
   display->manager_name = name;
 
@@ -375,7 +375,7 @@ registry_global_remove_cb (void               *data,
   for (l = display->windows; l; l = l->next)
     detach_notice (l->data, TRUE);
 
-  g_clear_pointer (&display->manager, infinity_focus_manager_v1_destroy);
+  g_clear_pointer (&display->manager, limitless_focus_manager_v1_destroy);
 }
 
 static const struct wl_registry_listener registry_listener = {
@@ -398,7 +398,7 @@ display_closed_cb (GdkDisplay   *gdk_display,
   }
 
   g_clear_pointer (&display->windows, g_list_free);
-  g_clear_pointer (&display->manager, infinity_focus_manager_v1_destroy);
+  g_clear_pointer (&display->manager, limitless_focus_manager_v1_destroy);
   g_clear_pointer (&display->registry, wl_registry_destroy);
 }
 
@@ -474,7 +474,7 @@ window_unrealize_cb (GtkWindow   *window,
   detach_notice (state, TRUE);
 }
 
-#endif /* HAVE_INFINITY_FOCUS */
+#endif /* HAVE_LIMITLESS_FOCUS */
 
 static void
 window_notify_fullscreened_cb (GtkWindow   *window,
@@ -494,7 +494,7 @@ window_state_free (gpointer data)
 
   g_clear_handle_id (&state->idle_id, g_source_remove);
 
-#ifdef HAVE_INFINITY_FOCUS
+#ifdef HAVE_LIMITLESS_FOCUS
   detach_notice (state, FALSE);
   set_display (state, NULL);
 #endif
@@ -524,7 +524,7 @@ get_window_state (GtkWindow *window)
   g_signal_connect (window, "notify::fullscreened",
                     G_CALLBACK (window_notify_fullscreened_cb), state);
 
-#ifdef HAVE_INFINITY_FOCUS
+#ifdef HAVE_LIMITLESS_FOCUS
   g_signal_connect (window, "realize",
                     G_CALLBACK (window_realize_cb), state);
   g_signal_connect (window, "unrealize",
