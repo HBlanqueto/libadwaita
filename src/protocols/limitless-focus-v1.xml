@@ -2,7 +2,7 @@
 <!--
   Copied verbatim (below this comment) from MalaysiaDreams' barrierkit:
   https://github.com/HBlanqueto/barrierkit, file
-  crates/limitless-protocol/protocols/limitless-focus-v1.xml, revision 3841a09.
+  crates/limitless/protocols/limitless-focus-v1.xml, revision 3841a09.
   It is MIT-licensed (notice in <copyright>); keep both copies in step.
 -->
 <protocol name="limitless_focus_v1">
